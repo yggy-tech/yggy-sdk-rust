@@ -27,6 +27,10 @@ pub struct ListDocuments200ResponseDocumentsInner {
     pub source_kind: Option<Option<SourceKind>>,
     #[serde(rename = "originSystem", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub origin_system: Option<Option<String>>,
+    #[serde(rename = "sourceExternalId", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
+    pub source_external_id: Option<Option<String>>,
+    #[serde(rename = "refetchable", skip_serializing_if = "Option::is_none")]
+    pub refetchable: Option<bool>,
     #[serde(rename = "ownerExternalId", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub owner_external_id: Option<Option<String>>,
     #[serde(rename = "ownerDisplayName", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
@@ -47,6 +51,8 @@ pub struct ListDocuments200ResponseDocumentsInner {
     pub code: Option<String>,
     #[serde(rename = "failureMessage", skip_serializing_if = "Option::is_none")]
     pub failure_message: Option<String>,
+    #[serde(rename = "failedStage", skip_serializing_if = "Option::is_none")]
+    pub failed_stage: Option<FailedStage>,
     #[serde(rename = "storageUrl", skip_serializing_if = "Option::is_none")]
     pub storage_url: Option<String>,
     #[serde(rename = "deletedAt", skip_serializing_if = "Option::is_none")]
@@ -83,6 +89,8 @@ pub struct ListDocuments200ResponseDocumentsInner {
     pub source_metadata: Option<Option<String>>,
     #[serde(rename = "attachedTo", skip_serializing_if = "Option::is_none")]
     pub attached_to: Option<Box<models::ListDocuments200ResponseDocumentsInnerAttachedTo>>,
+    #[serde(rename = "storageLocation", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
+    pub storage_location: Option<Option<Box<models::ListDocuments200ResponseDocumentsInnerStorageLocation>>>,
     #[serde(rename = "mailAttachments", skip_serializing_if = "Option::is_none")]
     pub mail_attachments: Option<Vec<models::ListDocuments200ResponseDocumentsInnerMailAttachmentsInner>>,
     #[serde(rename = "projectExternalId", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
@@ -99,6 +107,8 @@ impl ListDocuments200ResponseDocumentsInner {
             source: None,
             source_kind: None,
             origin_system: None,
+            source_external_id: None,
+            refetchable: None,
             owner_external_id: None,
             owner_display_name: None,
             content_type,
@@ -109,6 +119,7 @@ impl ListDocuments200ResponseDocumentsInner {
             error: None,
             code: None,
             failure_message: None,
+            failed_stage: None,
             storage_url: None,
             deleted_at: None,
             note_kind: None,
@@ -127,6 +138,7 @@ impl ListDocuments200ResponseDocumentsInner {
             source_author: None,
             source_metadata: None,
             attached_to: None,
+            storage_location: None,
             mail_attachments: None,
             project_external_id: None,
         }
@@ -135,37 +147,53 @@ impl ListDocuments200ResponseDocumentsInner {
 /// 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum SourceKind {
-    #[serde(rename = "UPLOAD")]
-    Upload,
-    #[serde(rename = "GOOGLE_DRIVE")]
-    GoogleDrive,
-    #[serde(rename = "MICROSOFT_DRIVE")]
-    MicrosoftDrive,
-    #[serde(rename = "GMAIL")]
-    Gmail,
-    #[serde(rename = "OUTLOOK")]
-    Outlook,
-    #[serde(rename = "SLACK")]
-    Slack,
-    #[serde(rename = "NOTION")]
-    Notion,
-    #[serde(rename = "LINEAR")]
-    Linear,
     #[serde(rename = "CHAT")]
     Chat,
-    #[serde(rename = "SEED")]
-    Seed,
-    #[serde(rename = "LINK")]
-    Link,
-    #[serde(rename = "SHARED")]
-    Shared,
+    #[serde(rename = "CONFLUENCE")]
+    Confluence,
+    #[serde(rename = "CONNECTOR")]
+    Connector,
     #[serde(rename = "FORWARDED")]
     Forwarded,
+    #[serde(rename = "GITHUB")]
+    Github,
+    #[serde(rename = "GITLAB")]
+    Gitlab,
+    #[serde(rename = "GMAIL")]
+    Gmail,
+    #[serde(rename = "GOOGLE_DRIVE")]
+    GoogleDrive,
+    #[serde(rename = "HUBSPOT")]
+    Hubspot,
+    #[serde(rename = "JIRA")]
+    Jira,
+    #[serde(rename = "LINEAR")]
+    Linear,
+    #[serde(rename = "LINK")]
+    Link,
+    #[serde(rename = "MCP")]
+    Mcp,
+    #[serde(rename = "MICROSOFT_DRIVE")]
+    MicrosoftDrive,
+    #[serde(rename = "NOTION")]
+    Notion,
+    #[serde(rename = "OUTLOOK")]
+    Outlook,
+    #[serde(rename = "SALESFORCE")]
+    Salesforce,
+    #[serde(rename = "SEED")]
+    Seed,
+    #[serde(rename = "SHARED")]
+    Shared,
+    #[serde(rename = "SLACK")]
+    Slack,
+    #[serde(rename = "UPLOAD")]
+    Upload,
 }
 
 impl Default for SourceKind {
     fn default() -> SourceKind {
-        Self::Upload
+        Self::Chat
     }
 }
 /// 
@@ -186,6 +214,28 @@ pub enum Status {
 impl Default for Status {
     fn default() -> Status {
         Self::Pending
+    }
+}
+/// 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum FailedStage {
+    #[serde(rename = "parse")]
+    Parse,
+    #[serde(rename = "detection")]
+    Detection,
+    #[serde(rename = "extract")]
+    Extract,
+    #[serde(rename = "resolve")]
+    Resolve,
+    #[serde(rename = "insert")]
+    Insert,
+    #[serde(rename = "finalize")]
+    Finalize,
+}
+
+impl Default for FailedStage {
+    fn default() -> FailedStage {
+        Self::Parse
     }
 }
 /// 
