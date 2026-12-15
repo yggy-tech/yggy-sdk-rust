@@ -1,11 +1,12 @@
-# ListProjects400Response
+# ListEnrichmentServices200ResponseServicesInner
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**success** | **bool** |  | 
-**error** | [**models::ListProjects400ResponseError**](listProjects_400_response_error.md) |  | 
+**producer** | **String** |  | 
+**documents** | **i32** |  | 
+**last_received_at** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 
