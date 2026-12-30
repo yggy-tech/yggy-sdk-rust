@@ -21,12 +21,21 @@ pub struct CreateProject201ResponseProject {
     pub name: String,
     #[serde(rename = "color")]
     pub color: String,
+    /// Shown in place of the initials; null shows the initials
+    #[serde(rename = "icon", deserialize_with = "Option::deserialize")]
+    pub icon: Option<Icon>,
+    /// Path of the uploaded image, shown before icon and initials; null without one
+    #[serde(rename = "image", deserialize_with = "Option::deserialize")]
+    pub image: Option<String>,
     #[serde(rename = "organizationId")]
     pub organization_id: String,
     #[serde(rename = "externalId", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub external_id: Option<Option<String>>,
     #[serde(rename = "kind", skip_serializing_if = "Option::is_none")]
     pub kind: Option<Kind>,
+    /// Who in the organization can see that this project exists. `private` (the default): only project members and organization owners and admins. `public`: every organization member sees its name in the project list, but only members can open it. A personal project (My space) is always `private`.
+    #[serde(rename = "visibility")]
+    pub visibility: Visibility,
     #[serde(rename = "extractionPurpose", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub extraction_purpose: Option<Option<String>>,
     #[serde(rename = "extractionInclude", skip_serializing_if = "Option::is_none")]
@@ -37,6 +46,9 @@ pub struct CreateProject201ResponseProject {
     pub extraction_guidance_revision: Option<i32>,
     #[serde(rename = "entityMergeMode", skip_serializing_if = "Option::is_none")]
     pub entity_merge_mode: Option<EntityMergeMode>,
+    /// True when the rule for unused projects never archives this one
+    #[serde(rename = "neverArchive", skip_serializing_if = "Option::is_none")]
+    pub never_archive: Option<bool>,
     #[serde(rename = "createdAt", skip_serializing_if = "Option::is_none")]
     pub created_at: Option<String>,
     #[serde(rename = "updatedAt", skip_serializing_if = "Option::is_none")]
@@ -44,23 +56,93 @@ pub struct CreateProject201ResponseProject {
 }
 
 impl CreateProject201ResponseProject {
-    pub fn new(id: String, slug: String, name: String, color: String, organization_id: String) -> CreateProject201ResponseProject {
+    pub fn new(id: String, slug: String, name: String, color: String, icon: Option<Icon>, image: Option<String>, organization_id: String, visibility: Visibility) -> CreateProject201ResponseProject {
         CreateProject201ResponseProject {
             id,
             slug,
             name,
             color,
+            icon,
+            image,
             organization_id,
             external_id: None,
             kind: None,
+            visibility,
             extraction_purpose: None,
             extraction_include: None,
             extraction_skip: None,
             extraction_guidance_revision: None,
             entity_merge_mode: None,
+            never_archive: None,
             created_at: None,
             updated_at: None,
         }
+    }
+}
+/// Shown in place of the initials; null shows the initials
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Icon {
+    #[serde(rename = "briefcase")]
+    Briefcase,
+    #[serde(rename = "building")]
+    Building,
+    #[serde(rename = "factory")]
+    Factory,
+    #[serde(rename = "warehouse")]
+    Warehouse,
+    #[serde(rename = "truck")]
+    Truck,
+    #[serde(rename = "package")]
+    Package,
+    #[serde(rename = "wrench")]
+    Wrench,
+    #[serde(rename = "cog")]
+    Cog,
+    #[serde(rename = "flask")]
+    Flask,
+    #[serde(rename = "heart")]
+    Heart,
+    #[serde(rename = "shield")]
+    Shield,
+    #[serde(rename = "scale")]
+    Scale,
+    #[serde(rename = "landmark")]
+    Landmark,
+    #[serde(rename = "chart")]
+    Chart,
+    #[serde(rename = "users")]
+    Users,
+    #[serde(rename = "handshake")]
+    Handshake,
+    #[serde(rename = "megaphone")]
+    Megaphone,
+    #[serde(rename = "book")]
+    Book,
+    #[serde(rename = "file")]
+    File,
+    #[serde(rename = "database")]
+    Database,
+    #[serde(rename = "server")]
+    Server,
+    #[serde(rename = "code")]
+    Code,
+    #[serde(rename = "rocket")]
+    Rocket,
+    #[serde(rename = "lightbulb")]
+    Lightbulb,
+    #[serde(rename = "globe")]
+    Globe,
+    #[serde(rename = "leaf")]
+    Leaf,
+    #[serde(rename = "zap")]
+    Zap,
+    #[serde(rename = "star")]
+    Star,
+}
+
+impl Default for Icon {
+    fn default() -> Icon {
+        Self::Briefcase
     }
 }
 /// 
@@ -70,11 +152,29 @@ pub enum Kind {
     Shared,
     #[serde(rename = "personal")]
     Personal,
+    #[serde(rename = "migration")]
+    Migration,
+    #[serde(rename = "systems")]
+    Systems,
 }
 
 impl Default for Kind {
     fn default() -> Kind {
         Self::Shared
+    }
+}
+/// Who in the organization can see that this project exists. `private` (the default): only project members and organization owners and admins. `public`: every organization member sees its name in the project list, but only members can open it. A personal project (My space) is always `private`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Visibility {
+    #[serde(rename = "private")]
+    Private,
+    #[serde(rename = "public")]
+    Public,
+}
+
+impl Default for Visibility {
+    fn default() -> Visibility {
+        Self::Private
     }
 }
 /// 

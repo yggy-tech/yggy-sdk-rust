@@ -8,14 +8,18 @@ Name | Type | Description | Notes
 **slug** | **String** |  | 
 **name** | **String** |  | 
 **color** | **String** |  | 
+**icon** | Option<**String**> | Shown in place of the initials; null shows the initials | 
+**image** | Option<**String**> | Path of the uploaded image, shown before icon and initials; null without one | 
 **organization_id** | **String** |  | 
 **external_id** | Option<**String**> |  | [optional]
 **kind** | Option<**String**> |  | [optional]
+**visibility** | **String** | Who in the organization can see that this project exists. `private` (the default): only project members and organization owners and admins. `public`: every organization member sees its name in the project list, but only members can open it. A personal project (My space) is always `private`. | 
 **extraction_purpose** | Option<**String**> |  | [optional]
 **extraction_include** | Option<**Vec<String>**> |  | [optional]
 **extraction_skip** | Option<**Vec<String>**> |  | [optional]
 **extraction_guidance_revision** | Option<**i32**> |  | [optional]
 **entity_merge_mode** | Option<**String**> |  | [optional]
+**never_archive** | Option<**bool**> | True when the rule for unused projects never archives this one | [optional]
 **created_at** | Option<**String**> |  | [optional]
 **updated_at** | Option<**String**> |  | [optional]
 
