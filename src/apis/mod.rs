@@ -113,6 +113,7 @@ impl From<&str> for ContentType {
 
 pub mod chat_api;
 pub mod documents_api;
+pub mod enrichment_api;
 pub mod graph_api;
 pub mod graph_exports_api;
 pub mod ontology_api;

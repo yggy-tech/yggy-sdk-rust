@@ -21,12 +21,21 @@ pub struct ListProjects200ResponseProjectsInner {
     pub name: String,
     #[serde(rename = "color")]
     pub color: String,
+    /// Shown in place of the initials; null shows the initials
+    #[serde(rename = "icon", deserialize_with = "Option::deserialize")]
+    pub icon: Option<Icon>,
+    /// Path of the uploaded image, shown before icon and initials; null without one
+    #[serde(rename = "image", deserialize_with = "Option::deserialize")]
+    pub image: Option<String>,
     #[serde(rename = "organizationId")]
     pub organization_id: String,
     #[serde(rename = "externalId", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub external_id: Option<Option<String>>,
     #[serde(rename = "kind", skip_serializing_if = "Option::is_none")]
     pub kind: Option<Kind>,
+    /// Who in the organization can see that this project exists. `private` (the default): only project members and organization owners and admins. `public`: every organization member sees its name in the project list, but only members can open it. A personal project (My space) is always `private`.
+    #[serde(rename = "visibility")]
+    pub visibility: Visibility,
     #[serde(rename = "extractionPurpose", default, with = "::serde_with::rust::double_option", skip_serializing_if = "Option::is_none")]
     pub extraction_purpose: Option<Option<String>>,
     #[serde(rename = "extractionInclude", skip_serializing_if = "Option::is_none")]
@@ -37,39 +46,134 @@ pub struct ListProjects200ResponseProjectsInner {
     pub extraction_guidance_revision: Option<i32>,
     #[serde(rename = "entityMergeMode", skip_serializing_if = "Option::is_none")]
     pub entity_merge_mode: Option<EntityMergeMode>,
+    /// True when the rule for unused projects never archives this one
+    #[serde(rename = "neverArchive", skip_serializing_if = "Option::is_none")]
+    pub never_archive: Option<bool>,
     #[serde(rename = "createdAt", skip_serializing_if = "Option::is_none")]
     pub created_at: Option<String>,
     #[serde(rename = "updatedAt", skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
-    #[serde(rename = "documentCount")]
-    pub document_count: i32,
-    #[serde(rename = "tripleCount")]
-    pub triple_count: i32,
-    #[serde(rename = "entityCount")]
-    pub entity_count: i32,
+    /// Documents in the project. Null when `isMember` is false: a public project's numbers are for its members only.
+    #[serde(rename = "documentCount", deserialize_with = "Option::deserialize")]
+    pub document_count: Option<i32>,
+    /// Relations (triples) in the project. Null when `isMember` is false: a public project's numbers are for its members only. Also null while it is archived.
+    #[serde(rename = "tripleCount", deserialize_with = "Option::deserialize")]
+    pub triple_count: Option<i32>,
+    /// Entities in the project. Null when `isMember` is false: a public project's numbers are for its members only. Also null while it is archived.
+    #[serde(rename = "entityCount", deserialize_with = "Option::deserialize")]
+    pub entity_count: Option<i32>,
+    /// The project's biggest groups, up to 6, largest first, without names or ids. An empty list for a project without entities; null while the project's groups are being prepared, when your organization has no groups to read, and when `isMember` is false.
+    #[serde(rename = "fingerprint", deserialize_with = "Option::deserialize")]
+    pub fingerprint: Option<Vec<models::ListProjects200ResponseProjectsInnerFingerprintInner>>,
+    #[serde(rename = "storage")]
+    pub storage: Box<models::ListProjects200ResponseProjectsInnerStorage>,
+    /// False for the default project, My space, migration projects, and while `isMember` is false
+    #[serde(rename = "archivable")]
+    pub archivable: bool,
+    /// When the rule for unused projects archives it, once its admins were told. Using the project clears it.
+    #[serde(rename = "archivesAt", deserialize_with = "Option::deserialize")]
+    pub archives_at: Option<String>,
+    /// True when the caller can open the project: a project member, an organization owner or admin, or an organization API key. False for a public project the caller is not a member of.
+    #[serde(rename = "isMember")]
+    pub is_member: bool,
 }
 
 impl ListProjects200ResponseProjectsInner {
-    pub fn new(id: String, slug: String, name: String, color: String, organization_id: String, document_count: i32, triple_count: i32, entity_count: i32) -> ListProjects200ResponseProjectsInner {
+    pub fn new(id: String, slug: String, name: String, color: String, icon: Option<Icon>, image: Option<String>, organization_id: String, visibility: Visibility, document_count: Option<i32>, triple_count: Option<i32>, entity_count: Option<i32>, fingerprint: Option<Vec<models::ListProjects200ResponseProjectsInnerFingerprintInner>>, storage: models::ListProjects200ResponseProjectsInnerStorage, archivable: bool, archives_at: Option<String>, is_member: bool) -> ListProjects200ResponseProjectsInner {
         ListProjects200ResponseProjectsInner {
             id,
             slug,
             name,
             color,
+            icon,
+            image,
             organization_id,
             external_id: None,
             kind: None,
+            visibility,
             extraction_purpose: None,
             extraction_include: None,
             extraction_skip: None,
             extraction_guidance_revision: None,
             entity_merge_mode: None,
+            never_archive: None,
             created_at: None,
             updated_at: None,
             document_count,
             triple_count,
             entity_count,
+            fingerprint,
+            storage: Box::new(storage),
+            archivable,
+            archives_at,
+            is_member,
         }
+    }
+}
+/// Shown in place of the initials; null shows the initials
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Icon {
+    #[serde(rename = "briefcase")]
+    Briefcase,
+    #[serde(rename = "building")]
+    Building,
+    #[serde(rename = "factory")]
+    Factory,
+    #[serde(rename = "warehouse")]
+    Warehouse,
+    #[serde(rename = "truck")]
+    Truck,
+    #[serde(rename = "package")]
+    Package,
+    #[serde(rename = "wrench")]
+    Wrench,
+    #[serde(rename = "cog")]
+    Cog,
+    #[serde(rename = "flask")]
+    Flask,
+    #[serde(rename = "heart")]
+    Heart,
+    #[serde(rename = "shield")]
+    Shield,
+    #[serde(rename = "scale")]
+    Scale,
+    #[serde(rename = "landmark")]
+    Landmark,
+    #[serde(rename = "chart")]
+    Chart,
+    #[serde(rename = "users")]
+    Users,
+    #[serde(rename = "handshake")]
+    Handshake,
+    #[serde(rename = "megaphone")]
+    Megaphone,
+    #[serde(rename = "book")]
+    Book,
+    #[serde(rename = "file")]
+    File,
+    #[serde(rename = "database")]
+    Database,
+    #[serde(rename = "server")]
+    Server,
+    #[serde(rename = "code")]
+    Code,
+    #[serde(rename = "rocket")]
+    Rocket,
+    #[serde(rename = "lightbulb")]
+    Lightbulb,
+    #[serde(rename = "globe")]
+    Globe,
+    #[serde(rename = "leaf")]
+    Leaf,
+    #[serde(rename = "zap")]
+    Zap,
+    #[serde(rename = "star")]
+    Star,
+}
+
+impl Default for Icon {
+    fn default() -> Icon {
+        Self::Briefcase
     }
 }
 /// 
@@ -79,11 +183,29 @@ pub enum Kind {
     Shared,
     #[serde(rename = "personal")]
     Personal,
+    #[serde(rename = "migration")]
+    Migration,
+    #[serde(rename = "systems")]
+    Systems,
 }
 
 impl Default for Kind {
     fn default() -> Kind {
         Self::Shared
+    }
+}
+/// Who in the organization can see that this project exists. `private` (the default): only project members and organization owners and admins. `public`: every organization member sees its name in the project list, but only members can open it. A personal project (My space) is always `private`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Visibility {
+    #[serde(rename = "private")]
+    Private,
+    #[serde(rename = "public")]
+    Public,
+}
+
+impl Default for Visibility {
+    fn default() -> Visibility {
+        Self::Private
     }
 }
 /// 

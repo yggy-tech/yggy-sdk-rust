@@ -22,6 +22,9 @@ pub struct CreateProjectRequest {
     /// Project color preset (auto-assigned if omitted)
     #[serde(rename = "color", skip_serializing_if = "Option::is_none")]
     pub color: Option<Color>,
+    /// Icon shown in place of the initials
+    #[serde(rename = "icon", skip_serializing_if = "Option::is_none")]
+    pub icon: Option<Icon>,
 }
 
 impl CreateProjectRequest {
@@ -30,6 +33,7 @@ impl CreateProjectRequest {
             name,
             slug,
             color: None,
+            icon: None,
         }
     }
 }
@@ -54,11 +58,83 @@ pub enum Color {
     Gold,
     #[serde(rename = "coral")]
     Coral,
+    #[serde(rename = "green")]
+    Green,
+    #[serde(rename = "plum")]
+    Plum,
+    #[serde(rename = "blue")]
+    Blue,
 }
 
 impl Default for Color {
     fn default() -> Color {
         Self::Gray
+    }
+}
+/// Icon shown in place of the initials
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Icon {
+    #[serde(rename = "briefcase")]
+    Briefcase,
+    #[serde(rename = "building")]
+    Building,
+    #[serde(rename = "factory")]
+    Factory,
+    #[serde(rename = "warehouse")]
+    Warehouse,
+    #[serde(rename = "truck")]
+    Truck,
+    #[serde(rename = "package")]
+    Package,
+    #[serde(rename = "wrench")]
+    Wrench,
+    #[serde(rename = "cog")]
+    Cog,
+    #[serde(rename = "flask")]
+    Flask,
+    #[serde(rename = "heart")]
+    Heart,
+    #[serde(rename = "shield")]
+    Shield,
+    #[serde(rename = "scale")]
+    Scale,
+    #[serde(rename = "landmark")]
+    Landmark,
+    #[serde(rename = "chart")]
+    Chart,
+    #[serde(rename = "users")]
+    Users,
+    #[serde(rename = "handshake")]
+    Handshake,
+    #[serde(rename = "megaphone")]
+    Megaphone,
+    #[serde(rename = "book")]
+    Book,
+    #[serde(rename = "file")]
+    File,
+    #[serde(rename = "database")]
+    Database,
+    #[serde(rename = "server")]
+    Server,
+    #[serde(rename = "code")]
+    Code,
+    #[serde(rename = "rocket")]
+    Rocket,
+    #[serde(rename = "lightbulb")]
+    Lightbulb,
+    #[serde(rename = "globe")]
+    Globe,
+    #[serde(rename = "leaf")]
+    Leaf,
+    #[serde(rename = "zap")]
+    Zap,
+    #[serde(rename = "star")]
+    Star,
+}
+
+impl Default for Icon {
+    fn default() -> Icon {
+        Self::Briefcase
     }
 }
 

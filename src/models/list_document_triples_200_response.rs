@@ -15,15 +15,24 @@ use serde::{Deserialize, Serialize};
 pub struct ListDocumentTriples200Response {
     #[serde(rename = "triples")]
     pub triples: Vec<models::ListDocumentTriples200ResponseTriplesInner>,
+    /// Triples in this page
     #[serde(rename = "count")]
     pub count: f64,
+    /// True when more triples follow this page
+    #[serde(rename = "hasMore")]
+    pub has_more: bool,
+    /// Pass as `offset` to read the next page
+    #[serde(rename = "nextOffset", skip_serializing_if = "Option::is_none")]
+    pub next_offset: Option<f64>,
 }
 
 impl ListDocumentTriples200Response {
-    pub fn new(triples: Vec<models::ListDocumentTriples200ResponseTriplesInner>, count: f64) -> ListDocumentTriples200Response {
+    pub fn new(triples: Vec<models::ListDocumentTriples200ResponseTriplesInner>, count: f64, has_more: bool) -> ListDocumentTriples200Response {
         ListDocumentTriples200Response {
             triples,
             count,
+            has_more,
+            next_offset: None,
         }
     }
 }
